@@ -104,7 +104,7 @@ partial class Form1
         panelTolerance = new Panel();
         panelTolerance.Location = new Point(15, 100);
         panelTolerance.Size = new Size(300, 30);
-        panelTolerance.Visible = false;
+        panelTolerance.Visible = true; // 모든 모드에서 tolerance 사용 가능
         
         lblTolerance = new Label();
         lblTolerance.Text = "허용치:";

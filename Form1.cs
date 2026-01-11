@@ -118,7 +118,10 @@ public partial class Form1 : Form
 
     private void CmbColorMode_SelectedIndexChanged(object? sender, EventArgs e)
     {
-        panelTolerance.Visible = cmbColorMode.SelectedIndex >= 2;
+        // Tolerance 패널: 모든 모드에서 표시 (Auto에서도 가장자리 처리용)
+        panelTolerance.Visible = true;
+        
+        // 색상 선택: Auto 모드가 아닐 때만 활성화
         btnPickColor.Enabled = cmbColorMode.SelectedIndex > 0;
     }
 

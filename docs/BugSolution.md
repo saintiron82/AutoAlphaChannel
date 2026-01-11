@@ -4,27 +4,27 @@
 
 ---
 
-<!-- 예시 형식:
-## [2026-01-11] 이미지 로딩 실패 문제
+## [2026-01-12] Auto 모드 가장자리 잔여물 문제
 
 ### 문제
-- 특정 PNG 파일에서 `OutOfMemoryException` 발생
-- 파일 크기가 10MB 이상일 때 발생
+- Auto 모드로 배경 투명화 시 이미지 가장자리에 아주 가느다란 원본 색상이 남음
+- 특히 안티앨리어싱된 이미지에서 두드러짐
 
 ### 원인
-- `Bitmap` 객체가 메모리를 즉시 해제하지 않음
+- Auto 모드가 4개 코너의 정확한 색상만 감지
+- 가장자리 픽셀은 안티앨리어싱/압축으로 인해 미세하게 다른 색상
+- tolerance가 Auto 모드에 적용되지 않았음
 
 ### 해결책
-- `using` 문으로 `Bitmap` 객체 즉시 해제
-- 대용량 이미지는 스트림으로 처리
+- Auto 모드에서도 tolerance 설정 UI를 표시
+- 사용자가 tolerance 값을 조절하여 가장자리 잔여물 제거 가능
+- 기본값 tolerance 20으로 대부분의 경우 해결
 
-### 코드
-```csharp
-using (var bitmap = new Bitmap(filePath))
-{
-    // 처리 로직
-}
+### 변경 파일
+- `Form1.cs`: CmbColorMode_SelectedIndexChanged에서 모든 모드에 tolerance 표시
+
+### 권장 사용법
 ```
--->
-
-(아직 기록된 버그가 없습니다)
+Auto 모드 사용 시 tolerance 20~30 권장
+가장자리가 남으면 tolerance 값 증가
+```
