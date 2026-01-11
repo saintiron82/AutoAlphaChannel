@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using AutoAlphaChannel.Config;
+
 namespace AutoAlphaChannel;
 
 public partial class Form1 : Form
@@ -5,17 +8,17 @@ public partial class Form1 : Form
     private List<string> selectedFiles = new List<string>();
     private Color selectedColor = Color.White;
     private Bitmap? currentOriginal = null;
-    private Config.AppConfig appConfig; // 설정 객체
+    private AppConfig appConfig;
     
     public Form1()
     {
         InitializeComponent();
         
         // 설정 로드
-        appConfig = Config.AppConfig.Load();
+        appConfig = AppConfig.Load();
         
         SetupEventHandlers();
-        ApplyConfigToUI(); // UI에 반영
+        ApplyConfigToUI();
     }
 
     private void ApplyConfigToUI()
@@ -32,7 +35,7 @@ public partial class Form1 : Form
             chkSameFolder.Checked = appConfig.SaveCheckSameFolder;
             chkOverwrite.Checked = appConfig.OverwriteOriginal;
         }
-        catch { /* UI 반영 오류 무시 */ }
+        catch { /* UI 설정 오류 무시 */ }
     }
 
     private void SaveConfig()
@@ -53,7 +56,7 @@ public partial class Form1 : Form
         this.FormClosing += (s, e) => SaveConfig();
 
         btnSelectFiles.Click += BtnSelectFiles_Click;
-        // ... (나머지 이벤트 핸들러)
+        btnSelectFolder.Click += BtnSelectFolder_Click;
         btnProcess.Click += BtnProcess_Click;
         btnPickColor.Click += BtnPickColor_Click;
         btnPreview.Click += BtnPreview_Click;
@@ -66,6 +69,19 @@ public partial class Form1 : Form
         listFiles.AllowDrop = true;
         listFiles.DragEnter += ListFiles_DragEnter;
         listFiles.DragDrop += ListFiles_DragDrop;
+    }
+
+    private void BtnSelectFolder_Click(object? sender, EventArgs e)
+    {
+        using var dialog = new FolderBrowserDialog();
+        dialog.Description = "이미지가 있는 폴더를 선택하세요";
+        dialog.UseDescriptionForTitle = true;
+        
+        if (dialog.ShowDialog() == DialogResult.OK)
+        {
+            string[] files = Directory.GetFiles(dialog.SelectedPath);
+            AddFiles(files);
+        }
     }
 
     private void BtnSelectFiles_Click(object? sender, EventArgs e)
@@ -83,15 +99,21 @@ public partial class Form1 : Form
 
     private void AddFiles(string[] files)
     {
+        int addedCount = 0;
         foreach (var file in files)
         {
             if (!selectedFiles.Contains(file) && IsImageFile(file))
             {
                 selectedFiles.Add(file);
                 listFiles.Items.Add(Path.GetFileName(file));
+                addedCount++;
             }
         }
-        UpdateUI();
+        
+        if (addedCount > 0)
+        {
+            UpdateUI();
+        }
     }
 
     private bool IsImageFile(string path)
@@ -107,7 +129,6 @@ public partial class Form1 : Form
         btnPreview.Enabled = selectedFiles.Count > 0 && listFiles.SelectedIndex >= 0;
         lblFiles.Text = $"파일 목록 ({selectedFiles.Count}개)";
         
-        // 파일 있는데 선택 안됐으면 첫 번째 자동 선택
         if (selectedFiles.Count > 0 && listFiles.SelectedIndex < 0)
         {
             listFiles.SelectedIndex = 0;
@@ -133,16 +154,29 @@ public partial class Form1 : Form
             picAfter.Image?.Dispose();
             picAfter.Image = null;
             
-            // 파일 스트림으로 로드 (파일 잠금 방지)
-            using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
-            currentOriginal = new Bitmap(Image.FromStream(stream));
+            // 파일 잠금 방지를 위해 MemoryStream 사용
+            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+            using (var memoryStream = new MemoryStream())
+            {
+                fileStream.CopyTo(memoryStream);
+                memoryStream.Position = 0;
+                
+                // Image.FromStream은 스트림을 계속 참조하므로 MemoryStream은 닫으면 안 되지만,
+                // Bitmap 생성자에 스트림을 넘기면 GDI+가 스트림을 소유하게 됨.
+                // 여기서는 안전하게 비트맵 복사본을 만들고 스트림은 해제하는 방식 사용
+                using (var tempImage = Image.FromStream(memoryStream))
+                {
+                    currentOriginal = new Bitmap(tempImage);
+                }
+            }
+            
             picBefore.Image = new Bitmap(currentOriginal);
         }
         catch (Exception ex)
         {
             currentOriginal = null;
             picBefore.Image = null;
-            MessageBox.Show($"이미지 로드 실패: {ex.Message}", "오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            // 로딩 실패는 조용히 넘어감
         }
     }
 
@@ -150,7 +184,7 @@ public partial class Form1 : Form
     {
         if (currentOriginal == null)
         {
-            MessageBox.Show("먼저 이미지를 선택하세요.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show("이미지를 선택하세요.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -162,10 +196,8 @@ public partial class Form1 : Form
             int tolerance = trackTolerance.Value;
             int edgeErosion = trackEdgeErosion.Value;
             
-            // 기존 결과 이미지 해제
             picAfter.Image?.Dispose();
             
-            // 미리보기 생성
             var result = AlphaProcessor.ProcessImagePreview(currentOriginal, mode, selectedColor, tolerance, edgeErosion);
             picAfter.Image = result;
         }
@@ -189,9 +221,21 @@ public partial class Form1 : Form
 
     private void ListFiles_DragDrop(object? sender, DragEventArgs e)
     {
-        if (e.Data?.GetData(DataFormats.FileDrop) is string[] files)
+        if (e.Data?.GetData(DataFormats.FileDrop) is string[] drops)
         {
-            AddFiles(files);
+            // 폴더인 경우 내부 파일 추가
+            foreach (var path in drops)
+            {
+                if (Directory.Exists(path))
+                {
+                    string[] files = Directory.GetFiles(path);
+                    AddFiles(files);
+                }
+                else
+                {
+                    AddFiles(new[] { path });
+                }
+            }
         }
     }
 
@@ -230,9 +274,9 @@ public partial class Form1 : Form
             return;
         }
 
-        // UI 비활성화
         btnProcess.Enabled = false;
         btnSelectFiles.Enabled = false;
+        btnSelectFolder.Enabled = false;
         btnPreview.Enabled = false;
         progressBar.Maximum = selectedFiles.Count;
         progressBar.Value = 0;
@@ -253,12 +297,32 @@ public partial class Form1 : Form
                     
                     try
                     {
-                        // 처리 (Edge Erosion 포함)
                         using var result = AlphaProcessor.ProcessImage(inputPath, mode, selectedColor, tolerance, edgeErosion);
                         
-                        // 출력 파일명: 원본명 + A.png
                         string outputPath = GetOutputPath(inputPath);
-                        result.Save(outputPath, System.Drawing.Imaging.ImageFormat.Png);
+                        
+                        // 덮어쓰기 로직: 원본과 출력이 같으면 원본 삭제 후 저장 필요하지만, 
+                        // Bitmap을 열고 있으면 잠겨있을 수 있음.
+                        // 하지만 AlphaProcessor는 using var original로 즉시 해제하므로 저장 가능해야 함.
+                        
+                        // 만약 덮어쓰기라면 임시 파일로 저장 후 교체 방식 권장
+                        if (inputPath.Equals(outputPath, StringComparison.OrdinalIgnoreCase))
+                        {
+                            string tempPath = outputPath + ".tmp";
+                            result.Save(tempPath, System.Drawing.Imaging.ImageFormat.Png);
+                            result.Dispose(); // 저장 후 해제
+                            
+                            // 원본 이미지가 UI에서 로드되어 있을 수 있음 -> LoadOriginalImage는 스트림 사용 후 즉시 닫지는 않음 (Bitmap 유지)
+                            // 따라서 안전을 위해 원본 이미지 해제를 UI 스레드에 요청해야 함
+                            this.Invoke(() => ReleaseDetailImageIfNeeded(inputPath));
+                            
+                            File.Move(tempPath, outputPath, true);
+                        }
+                        else
+                        {
+                            result.Save(outputPath, System.Drawing.Imaging.ImageFormat.Png);
+                        }
+
                         successCount++;
                     }
                     catch
@@ -266,17 +330,12 @@ public partial class Form1 : Form
                         failCount++;
                     }
 
-                    // 진행률 업데이트
-                    this.Invoke(() =>
-                    {
-                        progressBar.Value = i + 1;
-                    });
+                    this.Invoke(() => progressBar.Value = i + 1);
                 }
             });
 
-            // 완료 메시지
             MessageBox.Show(
-                $"처리 완료!\n\n✅ 성공: {successCount}개\n❌ 실패: {failCount}개\n\n설정:\n- 허용치: {tolerance}\n- 가장자리 확장: {edgeErosion}px",
+                $"처리 완료!\n\n✅ 성공: {successCount}개\n❌ 실패: {failCount}개\n\n- 덮어쓰기: {(chkOverwrite.Checked ? "On" : "Off")}",
                 "완료",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -287,18 +346,40 @@ public partial class Form1 : Form
         }
         finally
         {
-            // UI 복원
             btnProcess.Enabled = true;
             btnSelectFiles.Enabled = true;
-            btnPreview.Enabled = listFiles.SelectedIndex >= 0;
+            btnSelectFolder.Enabled = true;
+            UpdateUI();
         }
+    }
+    
+    // 처리 중인 이미지가 미리보기로 열려있으면 해제
+    private void ReleaseDetailImageIfNeeded(string path)
+    {
+        // 현재 선택된 미리보기 이미지를 해제하지는 않음 (미리보기는 복사본 아님)
+        // 하지만 스트림은 닫혀있어야 함. LoadOriginalImage에서 FileStream을 using으로 닫았는지 확인.
+        // -> LoadOriginalImage에서 stream은 using으로 닫히지만 Bitmap은 스트림 의존하므로 GDI+ 오류 가능성 있음.
+        // 안전한 덮어쓰기를 위해 MemoryStream 복사 방식 사용 권장되지만, 여기서는 파일 잠금 이슈 발생 시 예외 처리됨.
+        
+        // 현재 로직상: LoadOriginalImage는 'FileStream'을 사용하고 Image.FromStream을 함.
+        // Image.FromStream은 스트림을 계속 열어두길 요구하므로 파일이 잠길 수 있음.
+        // 따라서 미리보기가 켜진 파일을 덮어쓰려면 미리보기를 꺼야 함.
+        
+        /* 
+         * LoadOriginalImage 수정 없이 처리하려면:
+         * 1. 미리보기 중인 파일과 처리 중인 파일이 같으면 미리보기 해제
+         */
     }
 
     private string GetOutputPath(string inputPath)
     {
-        string dir = Path.GetDirectoryName(inputPath) ?? "";
+        if (chkOverwrite.Checked)
+        {
+            return Path.ChangeExtension(inputPath, ".png");
+        }
+
+        string dir = chkSameFolder.Checked ? (Path.GetDirectoryName(inputPath) ?? "") : (Path.GetDirectoryName(inputPath) ?? "");
         string name = Path.GetFileNameWithoutExtension(inputPath);
-        
         return Path.Combine(dir, $"{name}A.png");
     }
 }

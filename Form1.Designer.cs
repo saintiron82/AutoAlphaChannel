@@ -19,9 +19,9 @@ partial class Form1
     {
         this.components = new System.ComponentModel.Container();
         this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-        this.ClientSize = new System.Drawing.Size(1100, 700);
+        this.ClientSize = new System.Drawing.Size(1200, 750);
         this.Text = "AutoAlphaChannel - 알파 채널 자동 추가";
-        this.MinimumSize = new System.Drawing.Size(1000, 600);
+        this.MinimumSize = new System.Drawing.Size(1100, 650);
         this.BackColor = Color.White;
         
         // === 왼쪽 패널: 파일 목록 ===
@@ -43,16 +43,22 @@ partial class Form1
         listFiles.SelectionMode = SelectionMode.MultiExtended;
         listFiles.BorderStyle = BorderStyle.FixedSingle;
         
+        btnSelectFolder = new Button();
+        btnSelectFolder.Text = "📁 폴더 선택...";
+        btnSelectFolder.Dock = DockStyle.Bottom;
+        btnSelectFolder.Height = 35;
+        btnSelectFolder.FlatStyle = FlatStyle.System;
+        
         btnSelectFiles = new Button();
-        btnSelectFiles.Text = "파일 선택...";
+        btnSelectFiles.Text = "📄 파일 선택...";
         btnSelectFiles.Dock = DockStyle.Bottom;
-        btnSelectFiles.Height = 32;
+        btnSelectFiles.Height = 35;
         btnSelectFiles.FlatStyle = FlatStyle.System;
         
         lblDragHint = new Label();
-        lblDragHint.Text = "파일을 여기에 드래그하세요";
-        lblDragHint.Dock = DockStyle.Bottom;
-        lblDragHint.Height = 20;
+        lblDragHint.Text = "파일 또는 폴더를 드래그하세요";
+        lblDragHint.Dock = DockStyle.Bottom; 
+        lblDragHint.Height = 25;
         lblDragHint.ForeColor = Color.Gray;
         lblDragHint.TextAlign = ContentAlignment.MiddleCenter;
         lblDragHint.Font = new Font("맑은 고딕", 8);
@@ -61,11 +67,12 @@ partial class Form1
         panelLeft.Controls.Add(lblFiles);
         panelLeft.Controls.Add(lblDragHint);
         panelLeft.Controls.Add(btnSelectFiles);
+        panelLeft.Controls.Add(btnSelectFolder);
         
         // === 중앙 패널: 옵션 ===
         panelCenter = new Panel();
         panelCenter.Dock = DockStyle.Left;
-        panelCenter.Width = 360;
+        panelCenter.Width = 400;
         panelCenter.Padding = new Padding(10);
         panelCenter.BackColor = Color.White;
         
@@ -176,7 +183,7 @@ partial class Form1
         chkOverwrite.Checked = false;
         chkOverwrite.Location = new Point(labelX, yPos);
         chkOverwrite.AutoSize = true;
-        chkOverwrite.Size = new Size(200, 23); // 너비 명시
+        chkOverwrite.Size = new Size(300, 23); // 충분한 너비 확보
         chkOverwrite.ForeColor = Color.Red;
         chkOverwrite.Font = new Font("맑은 고딕", 9, FontStyle.Bold);
         
@@ -290,6 +297,7 @@ partial class Form1
     private Label lblDragHint;
     private ListBox listFiles;
     private Button btnSelectFiles;
+    private Button btnSelectFolder; // 폴더 선택 버튼 추가
     private GroupBox grpOptions;
     private Label lblColorMode;
     private ComboBox cmbColorMode;
