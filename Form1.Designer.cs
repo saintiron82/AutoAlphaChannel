@@ -65,7 +65,7 @@ partial class Form1
         // === 중앙 패널: 옵션 ===
         panelCenter = new Panel();
         panelCenter.Dock = DockStyle.Left;
-        panelCenter.Width = 340;
+        panelCenter.Width = 360;
         panelCenter.Padding = new Padding(10);
         panelCenter.BackColor = Color.White;
         
@@ -73,7 +73,7 @@ partial class Form1
         grpOptions = new GroupBox();
         grpOptions.Text = "설정";
         grpOptions.Dock = DockStyle.Top;
-        grpOptions.Height = 280;
+        grpOptions.Height = 320;
         grpOptions.Font = new Font("맑은 고딕", 9);
         
         int yPos = 25;
@@ -167,6 +167,18 @@ partial class Form1
         chkSameFolder.Checked = true;
         chkSameFolder.Location = new Point(labelX, yPos);
         chkSameFolder.AutoSize = true;
+        chkSameFolder.Size = new Size(200, 23); // 너비 명시
+        
+        yPos += rowHeight - 10;
+        
+        chkOverwrite = new CheckBox();
+        chkOverwrite.Text = "원본 덮어쓰기 (주의!)";
+        chkOverwrite.Checked = false;
+        chkOverwrite.Location = new Point(labelX, yPos);
+        chkOverwrite.AutoSize = true;
+        chkOverwrite.Size = new Size(200, 23); // 너비 명시
+        chkOverwrite.ForeColor = Color.Red;
+        chkOverwrite.Font = new Font("맑은 고딕", 9, FontStyle.Bold);
         
         grpOptions.Controls.Add(lblColorMode);
         grpOptions.Controls.Add(cmbColorMode);
@@ -180,6 +192,7 @@ partial class Form1
         grpOptions.Controls.Add(trackEdgeErosion);
         grpOptions.Controls.Add(lblEdgeErosionValue);
         grpOptions.Controls.Add(chkSameFolder);
+        grpOptions.Controls.Add(chkOverwrite);
         
         // 버튼들
         btnPreview = new Button();
@@ -290,6 +303,7 @@ partial class Form1
     private TrackBar trackEdgeErosion;
     private Label lblEdgeErosionValue;
     private CheckBox chkSameFolder;
+    private CheckBox chkOverwrite; // 덮어쓰기 옵션
     private Button btnPreview;
     private Button btnProcess;
     private ProgressBar progressBar;

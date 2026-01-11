@@ -5,16 +5,55 @@ public partial class Form1 : Form
     private List<string> selectedFiles = new List<string>();
     private Color selectedColor = Color.White;
     private Bitmap? currentOriginal = null;
+    private Config.AppConfig appConfig; // 설정 객체
     
     public Form1()
     {
         InitializeComponent();
+        
+        // 설정 로드
+        appConfig = Config.AppConfig.Load();
+        
         SetupEventHandlers();
+        ApplyConfigToUI(); // UI에 반영
+    }
+
+    private void ApplyConfigToUI()
+    {
+        try
+        {
+            cmbColorMode.SelectedIndex = appConfig.ColorMode;
+            selectedColor = appConfig.SelectedColor;
+            panelColorPreview.BackColor = selectedColor;
+            trackTolerance.Value = appConfig.Tolerance;
+            lblToleranceValue.Text = trackTolerance.Value.ToString();
+            trackEdgeErosion.Value = appConfig.EdgeErosion;
+            lblEdgeErosionValue.Text = $"{trackEdgeErosion.Value}px";
+            chkSameFolder.Checked = appConfig.SaveCheckSameFolder;
+            chkOverwrite.Checked = appConfig.OverwriteOriginal;
+        }
+        catch { /* UI 반영 오류 무시 */ }
+    }
+
+    private void SaveConfig()
+    {
+        appConfig.ColorMode = cmbColorMode.SelectedIndex;
+        appConfig.SelectedColor = selectedColor;
+        appConfig.Tolerance = trackTolerance.Value;
+        appConfig.EdgeErosion = trackEdgeErosion.Value;
+        appConfig.SaveCheckSameFolder = chkSameFolder.Checked;
+        appConfig.OverwriteOriginal = chkOverwrite.Checked;
+        
+        appConfig.Save();
     }
 
     private void SetupEventHandlers()
     {
+        // 폼 종료 시 저장
+        this.FormClosing += (s, e) => SaveConfig();
+
         btnSelectFiles.Click += BtnSelectFiles_Click;
+        // ... (나머지 이벤트 핸들러)
         btnProcess.Click += BtnProcess_Click;
         btnPickColor.Click += BtnPickColor_Click;
         btnPreview.Click += BtnPreview_Click;
