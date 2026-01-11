@@ -67,6 +67,12 @@ public partial class Form1 : Form
         btnProcess.Enabled = selectedFiles.Count > 0;
         btnPreview.Enabled = selectedFiles.Count > 0 && listFiles.SelectedIndex >= 0;
         lblFiles.Text = $"파일 목록 ({selectedFiles.Count}개)";
+        
+        // 파일 있는데 선택 안됐으면 첫 번째 자동 선택
+        if (selectedFiles.Count > 0 && listFiles.SelectedIndex < 0)
+        {
+            listFiles.SelectedIndex = 0;
+        }
     }
 
     private void ListFiles_SelectedIndexChanged(object? sender, EventArgs e)

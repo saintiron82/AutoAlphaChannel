@@ -23,8 +23,24 @@
 ### 변경 파일
 - `Form1.cs`: CmbColorMode_SelectedIndexChanged에서 모든 모드에 tolerance 표시
 
-### 권장 사용법
+### 코드
+```csharp
+// Edge Erosion 적용 예시
+var result = AlphaProcessor.ProcessImage(filePath, mode, color, tolerance, edgeErosion);
 ```
-Auto 모드 사용 시 tolerance 20~30 권장
-가장자리가 남으면 tolerance 값 증가
-```
+
+---
+
+## [2026-01-12] Edge Erosion 기능 추가
+
+### 해결책 상세
+- **Edge Erosion 슬라이더**: 0~10px 범위로 조절 가능
+- 투명 영역과 인접한 불투명 픽셀을 점진적으로 투명화
+- **Before/After 미리보기**: 적용 전후를 시각적으로 비교 가능
+
+### 권장 설정
+| 이미지 유형 | Tolerance | Edge Erosion |
+|-------------|-----------|--------------|
+| 일반 이미지 | 20-30 | 1-2px |
+| 안티앨리어싱 많은 이미지 | 30-50 | 2-3px |
+| 압축 아티팩트 있는 이미지 | 50-80 | 3-5px |
