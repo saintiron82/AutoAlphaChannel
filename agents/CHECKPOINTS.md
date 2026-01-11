@@ -1,6 +1,6 @@
-# AutoAlphaChannel - 체크포인트 관리 문서
+# AutoAlphaChannel (Python) - 체크포인트 문서
 
-> **Jina**와 **Lily**가 함께 관리하는 공유 문서입니다.
+> **Jina**와 **Lily**가 관리하는 Python 포팅 프로젝트 체크포인트입니다.
 
 ---
 
@@ -8,65 +8,44 @@
 
 | CP | 목표 | 담당 | 상태 | 테스트 | 커밋 |
 |----|------|------|------|--------|------|
-| CP-1 | 프로젝트 초기 설정 | Lily | ✅ 완료 | 2/2 | 2be4d72 |
-| CP-2 | 기본 GUI 구성 | Lily | ✅ 완료 | 2/2 | dfbd70b |
-| CP-3 | 이미지 로딩 기능 | Lily | ✅ 완료 | 3/3 | 59ecc56 |
-| CP-4 | 알파 채널 처리 | Lily | ✅ 완료 | 2/2 | ba58dc0 |
-| CP-5 | 색상 선택/투명화 | Lily | ✅ 완료 | 3/3 | c397e8f |
-| CP-6 | 파일 저장 및 완성 | Lily | ✅ 완료 | 3/3 | c397e8f |
-| CP-7 | Config 파일 구현 | Lily | ✅ 완료 | 2/2 | - |
-| CP-8 | 폴더 처리 & 덮어쓰기 | Lily | ✅ 완료 | 2/2 | - |
-| CP-9 | CLI Batch 지원 | Lily | ✅ 완료 | 2/2 | - |
+| CP-1 | 환경 설정 & GUI 기초 | Lily | ✅ 완료 | 2/2 | - |
+| CP-2 | GUI 레이아웃 구현 | Lily | ✅ 완료 | 2/2 | - |
+| CP-3 | 이미지 처리 로직 (NumPy) | Lily | ✅ 완료 | 2/2 | - |
+| CP-4 | 기능 통합 (이벤트/Config) | Lily | ✅ 완료 | 2/2 | - |
+| CP-5 | CLI & PyInstaller 배포 | Lily | ✅ 완료 | 2/2 | - |
 
 
 **상태**: ⬜ 대기 | 🔄 진행중 | ✅ 완료 | ❌ 실패
 
 ---
 
-## CP-7: Config 파일 구현
+## CP-1: 환경 설정 & GUI 기초
+- [ ] 가상환경 (`venv`) 생성 및 활성화
+- [ ] `requirements.txt` 작성 (`PyQt6`, `Pillow`, `numpy`, `pyinstaller`)
+- [ ] `main.py` 진입점 생성 (빈 윈도우 띄우기)
 
-### ToDo List
-- [ ] Config 모델 클래스 (`AppConfig.cs`) 생성
-- [ ] `System.Text.Json` 사용하여 로드/저장 구현
-- [ ] 앱 시작 시 설정 로드 및 UI 반영
-- [ ] 앱 종료 또는 설정 변경 시 자동 저장
+## CP-2: GUI 레이아웃 구현
+- [ ] `gui/main_window.py` 작성
+- [ ] 3단 레이아웃 (파일목록, 옵션, 미리보기)
+- [ ] 기존 C# 디자인과 동일하게 위젯 배치 (QListWidget, QSlider 등)
 
-### 테스트 케이스
-- [ ] 설정값 변경 후 재시작 시 유지 확인
-- [ ] `config.json` 파일 생성 확인
+## CP-3: 이미지 처리 로직
+- [ ] `core/processor.py` 작성
+- [ ] `Pillow` 이미지 로드/저장
+- [ ] `NumPy` 기반 투명화 연산 (Auto/Single/Tolerance)
+- [ ] Edge Erosion 알고리즘 이식
 
----
+## CP-4: 기능 통합
+- [ ] 파일/폴더 선택 다이얼로그 연결
+- [ ] 옵션 변경 시 미리보기 자동 갱신
+- [ ] `core/config.py` 설정 저장/로드
+- [ ] 덮어쓰기 로직 구현
 
-## CP-8: 폴더 처리 & 덮어쓰기
-
-### ToDo List
-- [ ] 폴더 선택 다이얼로그 추가
-- [ ] 폴더 내 이미지 파일 자동 검색 및 목록 추가
-- [ ] 덮어쓰기 체크박스 추가 및 로직 구현
-- [ ] 기존 "A" 접미사 로직 조건부 처리
-
-### 테스트 케이스
-- [ ] 폴더 선택 시 파일 목록 자동 갱신
-- [ ] 덮어쓰기 체크 시 원본 파일 수정 확인
-- [ ] 덮어쓰기 해제 시 `_A` 파일 생성 확인
-
----
-
-## CP-9: CLI Batch 지원
-
-### ToDo List
-- [ ] `Program.cs`에서 `args` 확인하여 GUI/CLI 분기
-- [ ] CLI 인자 파서 구현 (`-mode`, `-input` 등)
-- [ ] GUI 없이 프로세스 실행 (`Console` 출력)
-- [ ] 배치 처리 후 종료
-
-### 테스트 케이스
-- [ ] `AutoAlphaChannel.exe -help` 도움말 출력
-- [ ] CMD에서 실행하여 변환 성공 확인
+## CP-5: CLI & 배포
+- [ ] `argparse` CLI 인자 처리
+- [ ] `PyInstaller`로 단일 EXE 빌드
+- [ ] 최종 테스트 및 배포
 
 ---
-
-## 참조 문서
-- [BugSolution.md](../docs/BugSolution.md) - 버그 및 해결책 기록
-- [jina.md](./jina.md) - Jina 에이전트 정의
-- [lily.md](./lily.md) - Lily 에이전트 정의
+## 참조
+- 기존 C# 소스 코드 (로직 참조용)

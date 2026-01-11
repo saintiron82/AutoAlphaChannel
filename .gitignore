@@ -26,7 +26,22 @@ packages/
 .idea/
 *.swp
 *~
+.vscode/
 
 # OS
 Thumbs.db
 .DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+*.log
+
+# PyInstaller
+*.spec
+dist/
+# build/ is already ignored above
