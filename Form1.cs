@@ -77,10 +77,7 @@ public partial class Form1 : Form
     {
         try
         {
-            // 기존 이미지 해제
             picPreview.Image?.Dispose();
-            
-            // 파일 스트림으로 로드 (파일 잠금 방지)
             using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
             picPreview.Image = Image.FromStream(stream);
         }
@@ -121,10 +118,7 @@ public partial class Form1 : Form
 
     private void CmbColorMode_SelectedIndexChanged(object? sender, EventArgs e)
     {
-        // Tolerance 패널: Multi, Tolerance 모드에서만 표시
         panelTolerance.Visible = cmbColorMode.SelectedIndex >= 2;
-        
-        // 색상 선택: Auto 모드가 아닐 때만 활성화
         btnPickColor.Enabled = cmbColorMode.SelectedIndex > 0;
     }
 
@@ -133,10 +127,81 @@ public partial class Form1 : Form
         lblToleranceValue.Text = trackTolerance.Value.ToString();
     }
 
-    private void BtnProcess_Click(object? sender, EventArgs e)
+    private async void BtnProcess_Click(object? sender, EventArgs e)
     {
-        // CP-4~6에서 구현 예정
-        MessageBox.Show($"{selectedFiles.Count}개 파일 처리 준비 완료\n모드: {cmbColorMode.SelectedItem}\n색상: {selectedColor}\nTolerance: {trackTolerance.Value}",
-            "처리 시작", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (selectedFiles.Count == 0)
+        {
+            MessageBox.Show("처리할 파일을 선택하세요.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        // UI 비활성화
+        btnProcess.Enabled = false;
+        btnSelectFiles.Enabled = false;
+        progressBar.Maximum = selectedFiles.Count;
+        progressBar.Value = 0;
+
+        var mode = (ColorMode)cmbColorMode.SelectedIndex;
+        int tolerance = trackTolerance.Value;
+        int successCount = 0;
+        int failCount = 0;
+
+        try
+        {
+            await Task.Run(() =>
+            {
+                for (int i = 0; i < selectedFiles.Count; i++)
+                {
+                    string inputPath = selectedFiles[i];
+                    
+                    try
+                    {
+                        // 처리
+                        using var result = AlphaProcessor.ProcessImage(inputPath, mode, selectedColor, tolerance);
+                        
+                        // 출력 파일명: 원본명 + A.png
+                        string outputPath = GetOutputPath(inputPath);
+                        result.Save(outputPath, System.Drawing.Imaging.ImageFormat.Png);
+                        successCount++;
+                    }
+                    catch
+                    {
+                        failCount++;
+                    }
+
+                    // 진행률 업데이트
+                    this.Invoke(() =>
+                    {
+                        progressBar.Value = i + 1;
+                    });
+                }
+            });
+
+            // 완료 메시지
+            MessageBox.Show(
+                $"처리 완료!\n\n✅ 성공: {successCount}개\n❌ 실패: {failCount}개",
+                "완료",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"처리 중 오류 발생: {ex.Message}", "오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            // UI 복원
+            btnProcess.Enabled = true;
+            btnSelectFiles.Enabled = true;
+        }
+    }
+
+    private string GetOutputPath(string inputPath)
+    {
+        string dir = Path.GetDirectoryName(inputPath) ?? "";
+        string name = Path.GetFileNameWithoutExtension(inputPath);
+        
+        // 원본명 + A.png
+        return Path.Combine(dir, $"{name}A.png");
     }
 }
