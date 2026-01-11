@@ -65,10 +65,36 @@ public partial class Form1 : Form
         trackEdgeErosion.ValueChanged += TrackEdgeErosion_ValueChanged;
         listFiles.SelectedIndexChanged += ListFiles_SelectedIndexChanged;
         
+        // 메뉴 이벤트
+        menuFileOpenFolder.Click += BtnSelectFolder_Click;
+        menuFileExit.Click += (s, e) => Application.Exit();
+        menuHelpUsage.Click += MenuHelpUsage_Click;
+        menuHelpAbout.Click += MenuHelpAbout_Click;
+        
         // 드래그 앤 드롭 설정
         listFiles.AllowDrop = true;
         listFiles.DragEnter += ListFiles_DragEnter;
         listFiles.DragDrop += ListFiles_DragDrop;
+    }
+
+    private void MenuHelpUsage_Click(object? sender, EventArgs e)
+    {
+        string msg = "사용 방법:\n\n" +
+                     "1. '파일 선택' 또는 '폴더 선택'으로 이미지를 불러옵니다.\n" +
+                     "2. 설정 패널에서 옵션을 조절합니다.\n" +
+                     "   - Auto: 배경색 자동 감지\n" +
+                     "   - Single: 지정한 색상 투명화\n" +
+                     "   - Tolerance: 유사 색상 허용 범위\n" +
+                     "   - 가장자리: 투명 영역 확장 (잔여물 제거)\n" +
+                     "3. '미리보기' 버튼으로 결과를 확인합니다.\n" +
+                     "4. '처리 시작' 버튼을 눌러 변환합니다.\n\n" +
+                     "CLI 사용법: AutoAlphaChannel.exe -help";
+        MessageBox.Show(msg, "사용 방법", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private void MenuHelpAbout_Click(object? sender, EventArgs e)
+    {
+        MessageBox.Show("AutoAlphaChannel v1.0\n\n자동으로 이미지의 배경을 투명하게 만드는 유틸리티입니다.\n\nGitHub: saintiron82/AutoAlphaChannel", "정보", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private void BtnSelectFolder_Click(object? sender, EventArgs e)

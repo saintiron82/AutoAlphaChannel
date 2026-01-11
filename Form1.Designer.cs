@@ -24,6 +24,23 @@ partial class Form1
         this.MinimumSize = new System.Drawing.Size(1100, 650);
         this.BackColor = Color.White;
         
+        // === 메뉴 스트립 ===
+        menuStrip = new MenuStrip();
+        menuStrip.BackColor = Color.WhiteSmoke;
+        
+        menuFile = new ToolStripMenuItem("파일(&F)");
+        menuFileOpenFolder = new ToolStripMenuItem("폴더 열기(&O)...");
+        menuFileExit = new ToolStripMenuItem("종료(&X)");
+        menuFile.DropDownItems.AddRange(new ToolStripItem[] { menuFileOpenFolder, new ToolStripSeparator(), menuFileExit });
+        
+        menuHelp = new ToolStripMenuItem("도움말(&H)");
+        menuHelpUsage = new ToolStripMenuItem("사용 방법(&U)...");
+        menuHelpAbout = new ToolStripMenuItem("정보(&A)...");
+        menuHelp.DropDownItems.AddRange(new ToolStripItem[] { menuHelpUsage, new ToolStripSeparator(), menuHelpAbout });
+        
+        menuStrip.Items.AddRange(new ToolStripItem[] { menuFile, menuHelp });
+        this.MainMenuStrip = menuStrip;
+        
         // === 왼쪽 패널: 파일 목록 ===
         panelLeft = new Panel();
         panelLeft.Dock = DockStyle.Left;
@@ -80,13 +97,13 @@ partial class Form1
         grpOptions = new GroupBox();
         grpOptions.Text = "설정";
         grpOptions.Dock = DockStyle.Top;
-        grpOptions.Height = 320;
+        grpOptions.Height = 360; // 높이 증가
         grpOptions.Font = new Font("맑은 고딕", 9);
         
         int yPos = 25;
         int labelX = 15;
         int controlX = 120;
-        int rowHeight = 45;
+        int rowHeight = 55; // 간격 증가
         
         // 색상 모드
         lblColorMode = new Label();
@@ -282,9 +299,11 @@ partial class Form1
         panelRight.Controls.Add(panelBefore);
         
         // 메인 폼에 추가
+        // 컨트롤 추가 (순서 중요: Dock 스타일 때문에 MenuStrip을 제외하고 나머지는 순서대로)
         this.Controls.Add(panelRight);
         this.Controls.Add(panelCenter);
         this.Controls.Add(panelLeft);
+        this.Controls.Add(menuStrip); // MenuStrip 추가
     }
 
     #endregion
@@ -321,4 +340,11 @@ partial class Form1
     private Label lblAfter;
     private PictureBox picBefore;
     private PictureBox picAfter;
+    private MenuStrip menuStrip;
+    private ToolStripMenuItem menuFile;
+    private ToolStripMenuItem menuFileOpenFolder;
+    private ToolStripMenuItem menuFileExit;
+    private ToolStripMenuItem menuHelp;
+    private ToolStripMenuItem menuHelpUsage;
+    private ToolStripMenuItem menuHelpAbout;
 }
