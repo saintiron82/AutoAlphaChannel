@@ -11,6 +11,7 @@ from PIL.ImageQt import ImageQt
 
 from core.config import AppConfig
 from core.processor import ImageProcessor, ColorMode
+from core.version import __version__
 
 class ClickableLabel(QLabel):
     clicked = pyqtSignal(QMouseEvent)
@@ -80,7 +81,7 @@ class Worker(QThread):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("AutoAlphaChannel (Python v1.0)")
+        self.setWindowTitle(f"AutoAlphaChannel (Python v{__version__})")
         self.resize(1200, 750)
         self.setMinimumSize(1100, 650)
         self.setAcceptDrops(True) # 윈도우 전체 드래그 허용
@@ -514,4 +515,4 @@ class MainWindow(QMainWindow):
         QMessageBox.information(self, "사용 방법", "1. 파일을 드래그하거나 선택하세요.\n2. 옵션을 설정하세요.\n3. 처리 시작 버튼을 누르세요.")
 
     def show_about(self):
-        QMessageBox.information(self, "정보", "AutoAlphaChannel Python v1.0\n\ngithub.com/saintiron82/AutoAlphaChannel")
+        QMessageBox.information(self, "정보", f"AutoAlphaChannel Python v{__version__}\n\ngithub.com/saintiron82/AutoAlphaChannel")

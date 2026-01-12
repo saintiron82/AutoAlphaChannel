@@ -94,7 +94,9 @@ public partial class Form1 : Form
 
     private void MenuHelpAbout_Click(object? sender, EventArgs e)
     {
-        MessageBox.Show("AutoAlphaChannel v1.0\n\n자동으로 이미지의 배경을 투명하게 만드는 유틸리티입니다.\n\nGitHub: saintiron82/AutoAlphaChannel", "정보", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+        var versionStr = version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "1.0.0";
+        MessageBox.Show($"AutoAlphaChannel v{versionStr}\n\n자동으로 이미지의 배경을 투명하게 만드는 유틸리티입니다.\n\nGitHub: saintiron82/AutoAlphaChannel", "정보", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private void BtnSelectFolder_Click(object? sender, EventArgs e)
