@@ -1,0 +1,50 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="AutoAlphaChannel" Manufacturer="Saint" Version="1.1.0" UpgradeCode="12345678-ABCD-1234-ABCD-1234567890AB">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <Feature Id="Main">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="MainDll" />
+      <ComponentRef Id="DepsJson" />
+      <ComponentRef Id="RuntimeConfig" />
+      <ComponentRef Id="PathEnvPerUser" />
+      <ComponentRef Id="ReadmeFile" />
+    </Feature>
+    
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="AutoAlphaChannel">
+        <Component Id="MainExecutable" Guid="ABCDE123-1234-5678-ABCD-123456789001">
+          <File Source="release\AutoAlphaChannel\AutoAlphaChannel.exe" KeyPath="yes">
+            <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="AutoAlphaChannel" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="AutoAlphaChannel.exe" />
+            <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="AutoAlphaChannel" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="AutoAlphaChannel.exe" />
+          </File>
+        </Component>
+        <Component Id="MainDll" Guid="ABCDE123-1234-5678-ABCD-123456789002">
+          <File Source="release\AutoAlphaChannel\AutoAlphaChannel.dll" />
+        </Component>
+        <Component Id="DepsJson" Guid="ABCDE123-1234-5678-ABCD-123456789003">
+          <File Source="release\AutoAlphaChannel\AutoAlphaChannel.deps.json" />
+        </Component>
+        <Component Id="RuntimeConfig" Guid="ABCDE123-1234-5678-ABCD-123456789004">
+          <File Source="release\AutoAlphaChannel\AutoAlphaChannel.runtimeconfig.json" />
+        </Component>
+        <Component Id="PathEnvPerUser" Guid="ABCDE123-1234-5678-ABCD-123456789010">
+           <Environment Id="PATH" Name="PATH" Value="[INSTALLFOLDER]" Permanent="no" Part="last" Action="set" System="no" />
+        </Component>
+        <Component Id="ReadmeFile" Guid="ABCDE123-1234-5678-ABCD-123456789011">
+          <File Source="release\AutoAlphaChannel\README.md" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Icon Id="AutoAlphaChannel.exe" SourceFile="release\AutoAlphaChannel\AutoAlphaChannel.exe" />
+
+  </Package>
+</Wix>

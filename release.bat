@@ -55,10 +55,10 @@ if exist %RELEASE_DIR% rmdir /s /q %RELEASE_DIR%
 mkdir %RELEASE_DIR%
 
 :: ============================================
-:: C# 빌드
+:: C# 빌드 (Framework-Dependent Folder Publish)
 :: ============================================
-echo [1/2] Building C# version...
-dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:Version=%VERSION% -o %RELEASE_DIR% -v q
+echo [1/2] Building C# version (Folder Publish)...
+dotnet publish -c Release -r win-x64 --self-contained false -p:Version=%VERSION% -o %RELEASE_DIR%\AutoAlphaChannel -v q
 
 if errorlevel 1 (
     echo [ERROR] C# build failed!
@@ -67,10 +67,28 @@ if errorlevel 1 (
 echo [OK] C# build complete
 
 :: ============================================
-:: Python 빌드
+:: README 복사
 :: ============================================
-echo [2/2] Building Python version...
-py -3 -m PyInstaller --noconfirm --onefile --windowed --name "AutoAlphaChannel_Py" --add-data "gui;gui" --add-data "core;core" --add-data "VERSION;." --distpath %RELEASE_DIR% main.py > nul 2>&1
+copy "README.md" "%RELEASE_DIR%\AutoAlphaChannel\" > nul
+echo [OK] README.md copied
+
+:: ============================================
+:: C# 설치 파일 생성 (MSI - WiX)
+:: ============================================
+echo [1.5/2] Creating MSI Installer...
+wix build Package.wxs -o %RELEASE_DIR%\AutoAlphaChannel_v%VERSION%.msi -ext WixToolset.UI.wixext
+
+if not errorlevel 1 (
+    echo [OK] MSI Installer created
+) else (
+    echo [WARNING] MSI creation failed. (WiX Error)
+)
+
+:: ============================================
+:: Python 빌드 (최적화)
+:: ============================================
+echo [2/2] Building Python version (optimized)...
+.venv\Scripts\pyinstaller --noconfirm --onefile --windowed --name "AutoAlphaChannel_Py" --exclude-module PyQt6.QtWebEngineWidgets --exclude-module PyQt6.QtWebEngineCore --exclude-module PyQt6.QtMultimedia --exclude-module PyQt6.QtMultimediaWidgets --exclude-module PyQt6.QtNetwork --exclude-module PyQt6.Qt3DCore --exclude-module PyQt6.Qt3DRender --exclude-module PyQt6.QtBluetooth --exclude-module PyQt6.QtDBus --exclude-module PyQt6.QtPositioning --exclude-module PyQt6.QtSensors --add-data "gui;gui" --add-data "core;core" --add-data "VERSION;." --distpath %RELEASE_DIR% main.py
 
 if errorlevel 1 (
     echo [ERROR] Python build failed!
@@ -101,6 +119,7 @@ echo ============================================
 echo.
 echo   Version: %VERSION%
 echo   Output:  %RELEASE_DIR%\
+if exist %RELEASE_DIR%\*_Setup_*.exe echo   Installer: Included
 echo.
 dir /b %RELEASE_DIR%
 echo.

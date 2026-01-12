@@ -52,8 +52,8 @@
 
 ### 코드 구조
 ```
-AutoAlphaCannel/
-├── AutoAlphaCannel.sln
+AutoAlphaChannel/
+├── AutoAlphaChannel.sln
 ├── src/
 │   ├── MainForm.cs          # 메인 GUI 폼
 │   ├── AlphaProcessor.cs    # 알파 채널 처리 로직
